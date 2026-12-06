@@ -141,3 +141,14 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Local model artifacts and machine configuration
+runtime/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*.pkl
+*.log
+.venv/

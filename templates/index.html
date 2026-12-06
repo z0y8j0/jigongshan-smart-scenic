@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鸡公山智能向导</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-green: #2e7d32;
+            --light-green: #4caf50;
+            --lighter-green: #81c784;
+            --background-green: #f1f8e9;
+            --text-dark: #1b5e20;
+            --text-light: #ffffff;
+            --shadow: 0 4px 12px rgba(46, 125, 50, 0.15);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+            background-color: var(--background-green);
+            background-image: linear-gradient(to bottom, #f1f8e9, #e8f5e9);
+        }
+
+        .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            padding: 10px;
+        }
+
+        .header-icon {
+            font-size: 32px;
+            color: var(--primary-green);
+            margin-right: 15px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--text-dark);
+            margin: 0;
+            font-size: 28px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        #chat-container {
+            border: 1px solid var(--lighter-green);
+            border-radius: 16px;
+            padding: 20px;
+            height: 500px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            background-color: white;
+            box-shadow: var(--shadow);
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%2381c784' fill-opacity='0.2' fill-rule='evenodd'/%3E%3C/svg%3E");
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 18px;
+            border-radius: 18px;
+            max-width: 70%;
+            word-wrap: break-word;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .user-message {
+            background-color: var(--primary-green);
+            color: var(--text-light);
+            text-align: right;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot-message {
+            background-color: #e8f5e9;
+            color: var(--text-dark);
+            text-align: left;
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--lighter-green);
+        }
+
+        #input-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background-color: white;
+            padding: 15px;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--lighter-green);
+        }
+
+        #prompt-input {
+            flex-grow: 1;
+            padding: 14px 20px;
+            border: 1px solid var(--lighter-green);
+            border-radius: 30px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+            background-color: #f9fdf9;
+        }
+
+        #prompt-input:focus {
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.2);
+        }
+
+        #submit-button {
+            padding: 14px 24px;
+            border: none;
+            background-color: var(--primary-green);
+            color: white;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #submit-button:disabled {
+            background-color: #a5d6a7;
+            cursor: not-allowed;
+        }
+
+        #submit-button:hover:not(:disabled) {
+            background-color: var(--light-green);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(46, 125, 50, 0.3);
+        }
+
+        .welcome-message {
+            text-align: center;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .nature-icon {
+            color: var(--primary-green);
+            margin: 0 5px;
+        }
+
+        /* 滚动条样式 */
+        #chat-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        #chat-container::-webkit-scrollbar-track {
+            background: #f1f8e9;
+            border-radius: 4px;
+        }
+
+        #chat-container::-webkit-scrollbar-thumb {
+            background: var(--lighter-green);
+            border-radius: 4px;
+        }
+
+        #chat-container::-webkit-scrollbar-thumb:hover {
+            background: var(--light-green);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 600px) {
+            body {
+                margin: 10px auto;
+                padding: 0 10px;
+            }
+
+            #chat-container {
+                height: 400px;
+                padding: 15px;
+            }
+
+            .message {
+                max-width: 85%;
+            }
+
+            .header-icon {
+                font-size: 24px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <i class="fas fa-mountain header-icon"></i>
+        <h1>鸡公山智能向导</h1>
+    </div>
+
+    <div class="welcome-message">
+        欢迎使用鸡公山智能向导 <i class="fas fa-leaf nature-icon"></i> 我可以为您提供景区介绍、路线推荐、景点讲解等服务 <i class="fas fa-tree nature-icon"></i>
+    </div>
+
+    <div id="chat-container"></div>
+    <form id="input-form">
+        <input type="text" id="prompt-input" placeholder="请在这里输入您的问题..." autocomplete="off">
+        <button type="submit" id="submit-button">
+            <i class="fas fa-paper-plane"></i> 发送
+        </button>
+    </form>
+
+    <script>
+        window.__MICRO_APP_NAME__ = 'chat';
+        window.microApp = {
+            bootstrap: async () => console.log('chat app bootstrap'),
+            mount: async (props) => console.log('chat app mounted', props),
+            unmount: async () => console.log('chat app unmounted')
+        };
+
+        // 子应用入口JS
+        window.bootstrap = async () => {
+            console.log('子应用初始化');
+        };
+
+        window.mount = async (props) => {
+            console.log('子应用挂载', props);
+            // 在这里初始化应用
+        };
+
+        window.unmount = async () => {
+            console.log('子应用卸载');
+            // 在这里清理应用
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const chatContainer = document.getElementById('chat-container');
+            const inputForm = document.getElementById('input-form');
+            const promptInput = document.getElementById('prompt-input');
+            const submitButton = document.getElementById('submit-button');
+
+            // 添加欢迎消息
+            addMessageToUI('bot', '您好！我是鸡公山智能向导，很高兴为您服务。请问您需要了解景区的哪些信息？');
+
+            inputForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const prompt = promptInput.value.trim();
+                if (!prompt) return;
+
+                addMessageToUI('user', prompt);
+                promptInput.value = '';
+                submitButton.disabled = true;
+
+                const botMessageElement = addMessageToUI('bot', '');
+
+                try {
+                    // 已修正：将 /api/chat-stream 改为 /api/chat
+                    const response = await fetch('{{ request.script_root }}/api/chat', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ prompt: prompt }),
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || '发生未知错误');
+                    }
+
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder();
+                    let botResponse = '';
+
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        const chunk = decoder.decode(value, { stream: true });
+                        botResponse += chunk;
+                        botMessageElement.textContent = botResponse;
+                        chatContainer.scrollTop = chatContainer.scrollHeight;
+                    }
+                } catch (error) {
+                    botMessageElement.textContent = `错误: ${error.message}`;
+                    botMessageElement.style.color = '#b71c1c';
+                    botMessageElement.style.backgroundColor = '#ffebee';
+                } finally {
+                    submitButton.disabled = false;
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }
+            });
+
+            function addMessageToUI(role, content) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${role}-message`;
+                messageDiv.textContent = content;
+                chatContainer.appendChild(messageDiv);
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+                return messageDiv;
+            }
+        });
+    </script>
+</body>
+</html>
